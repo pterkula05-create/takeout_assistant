@@ -1,0 +1,56 @@
+
+name: Build Takeout Assistant APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout assistant project
+        uses: actions/checkout@v4
+
+      - name: Checkout Takeout library
+        uses: actions/checkout@v4
+        with:
+          repository: defsub/takeout_app
+          ref: master
+          path: takeout_app
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.19.6'
+          channel: stable
+          cache: true
+
+      - name: Fix local library path
+        run: |
+          sed -i 's#../../takeout_app/takeout_lib/#../takeout_app/takeout_lib/#' assistant/pubspec.yaml
+
+      - name: Install Flutter dependencies
+        working-directory: assistant
+        run: flutter pub get
+
+      - name: Build debug APK
+        working-directory: assistant
+        run: flutter build apk --debug --target-platform android-arm64
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: takeout-assistant-debug-apk
+          path: assistant/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+￼Enter
