@@ -38,12 +38,12 @@ jobs:
         run: |
           sed -i 's#../../takeout_app/takeout_lib/#../takeout_app/takeout_lib/#' assistant/pubspec.yaml
 
-      - name: Generate Takeout library files
+      -       - name: Generate Takeout library files
         working-directory: takeout_app/takeout_lib
         run: |
+          sed -i '/^[[:space:]]*generate:[[:space:]]*true[[:space:]]*$/d' pubspec.yaml
           flutter pub get
           dart run build_runner build --delete-conflicting-outputs
-
       - name: Get assistant dependencies
         working-directory: assistant
         run: flutter pub get
