@@ -38,9 +38,19 @@ jobs:
         run: |
           sed -i 's#../../takeout_app/takeout_lib/#../takeout_app/takeout_lib/#' assistant/pubspec.yaml
 
-      - name: Get dependencies
+      - name: Generate Takeout library files
+        working-directory: takeout_app/takeout_lib
+        run: |
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+
+      - name: Get assistant dependencies
         working-directory: assistant
         run: flutter pub get
+
+      - name: Generate assistant files
+        working-directory: assistant
+        run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Build APK
         working-directory: assistant
