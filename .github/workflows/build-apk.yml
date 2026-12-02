@@ -1,7 +1,7 @@
 
 name: Build Takeout Assistant APK
 
-on:
+"on":
   workflow_dispatch:
   push:
     branches:
@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout assistant project
+      - name: Checkout project
         uses: actions/checkout@v4
 
       - name: Checkout Takeout library
@@ -33,24 +33,22 @@ jobs:
         with:
           flutter-version: '3.19.6'
           channel: stable
-          cache: true
 
-      - name: Fix local library path
+      - name: Correct dependency path
         run: |
           sed -i 's#../../takeout_app/takeout_lib/#../takeout_app/takeout_lib/#' assistant/pubspec.yaml
 
-      - name: Install Flutter dependencies
+      - name: Get dependencies
         working-directory: assistant
         run: flutter pub get
 
-      - name: Build debug APK
+      - name: Build APK
         working-directory: assistant
         run: flutter build apk --debug --target-platform android-arm64
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: takeout-assistant-debug-apk
+          name: takeout-assistant-apk
           path: assistant/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
-￼Enter
